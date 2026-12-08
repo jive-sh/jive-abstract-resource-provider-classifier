@@ -33,8 +33,7 @@
         "branches": {
           "main": [
             "latest"
-          ],
-          "ci/classifier": []
+          ]
         },
         "previews": false,
         "sequentially": true

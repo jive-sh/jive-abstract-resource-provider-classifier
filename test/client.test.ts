@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Resources, type IResources } from "@jive-sh/workflow-platform";
+import { Resources } from "@jive-sh/workflow-platform";
 import { Effect } from "effect";
 import { classifierClient } from "../client/index";
 
@@ -12,7 +12,7 @@ const input = {
   },
 } as const;
 
-const ask = (call: IResources["call"]) => client.ask(input).pipe(Effect.provideService(Resources, { call }));
+const ask = (call: Resources.IResources["call"]) => client.ask(input).pipe(Effect.provideService(Resources.Resources, { call }));
 
 test("calls the declared resource with a model id and reads the typed answers", async () => {
   const reply = await Effect.runPromise(ask(function* (request) {

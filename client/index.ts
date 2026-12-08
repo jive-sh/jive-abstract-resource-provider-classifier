@@ -50,7 +50,7 @@ const Reply = Schema.Union([
 export const classifierClient = ({ resource, model }: { readonly resource: string; readonly model: string }) => ({
   ask: <Q extends Readonly<Record<string, JevQuestion>>>({ state, questions }: { readonly state: unknown; readonly questions: Q }) =>
     Effect.gen(function* () {
-      const resources = yield* Resources;
+      const resources = yield* Resources.Resources;
       const raw = yield* resources.call({
         resource,
         module: "classifiers",
