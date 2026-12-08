@@ -1,0 +1,71 @@
+{
+  "$schema": "./package.schema.json",
+  "license": "MIT",
+  "name": "jive-abstract-connector-classifier",
+  "description": "The Jive provider for classification models and their typed workflow client.",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "jive:cicd:get-config": "jive-library cicd get-config",
+    "jive:cicd:build": "jive-library cicd build",
+    "jive:cicd:audit": "tsc --noEmit -p tsconfig.json && bun test test",
+    "jive:cicd:deploy:plan": "jive-library cicd deploy-plan",
+    "jive:cicd:upload-artifacts": "jive-library cicd upload-artifacts",
+    "jive:cicd:deploy": "jive-library cicd deploy",
+    "dev": "jive-library dev"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "jive-abstract-library": "0.17.0",
+    "typescript": "^5.9.3",
+    "@jive-sh/workflow-platform": "1.13.0",
+    "convex": "1.51.0",
+    "effect": "4.1.7"
+  },
+  "jive": {
+    "cicd": {
+      "deploy": {
+        "verb": "Publish Tag",
+        "branches": {
+          "main": [
+            "latest"
+          ],
+          "ci/classifier": []
+        },
+        "previews": false,
+        "sequentially": true
+      },
+      "runsOnPullRequests": true,
+      "runsOn": "ubuntu-latest",
+      "requiredSecrets": [
+        "NPM_TOKEN"
+      ]
+    },
+    "library": {
+      "daemons": [],
+      "copy": [
+        "README.md",
+        "client"
+      ],
+      "provisionWithJive": null
+    }
+  },
+  "dependencies": {
+    "jive-abstract-connector": "0.9.0"
+  },
+  "peerDependencies": {
+    "@jive-sh/workflow-platform": "^1.12.0",
+    "convex": "^1.48.0",
+    "effect": "^4.0.0",
+    "typescript": "^5.9.3"
+  },
+  "peerDependenciesMeta": {
+    "@jive-sh/workflow-platform": {
+      "optional": true
+    }
+  }
+}

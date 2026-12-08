@@ -1,0 +1,4 @@
+{
+  "extends": "jive-abstract-library/tsconfig.json",
+  "include": ["src/**/*.ts", "client/**/*.ts", "test/**/*.ts"]
+}
