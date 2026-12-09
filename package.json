@@ -1,8 +1,8 @@
 {
   "$schema": "./package.schema.json",
   "license": "MIT",
-  "name": "jive-abstract-connector-classifier",
-  "description": "The Jive provider for classification models and their typed workflow client.",
+  "name": "jive-abstract-resource-provider-classifier",
+  "description": "The Jive resource provider for classifiers: models a workflow asks to classify text. It declares each resource type with its validators, permissions and functions, and jive-connector-<system> packages implement it.",
   "version": "0.1.0",
   "type": "module",
   "scripts": {
@@ -54,7 +54,7 @@
     }
   },
   "dependencies": {
-    "jive-abstract-connector": "0.9.0"
+    "jive-abstract-connector": "^0.10.0"
   },
   "peerDependencies": {
     "@jive-sh/workflow-platform": "^1.12.0",

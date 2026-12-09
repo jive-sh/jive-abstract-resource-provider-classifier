@@ -4,3 +4,4 @@ dist
 package.schema.json
 
 .home/
+.scratch

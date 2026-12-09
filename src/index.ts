@@ -35,6 +35,8 @@ export const classifier = defineProvider({
   resourceTypes: {
     classifier: defineResourceType({
       module: "classifiers",
+      label: "Classifiers",
+      description: "Classification models a workflow asks questions of",
       spec: v.object({}),
       resource: v.object({ id: v.string() }),
       changes: v.object({}),
