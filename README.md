@@ -17,24 +17,32 @@ This package is a library with no sign-in and no CLI. Signing in, the gate that 
 | --- | --- | --- | --- | --- |
 | `classifier` | Classifiers | `classifiers` | A classification model a workflow asks questions of | `read` (get, list), `classify` (`classify`) |
 
-A workflow binds a resource of provider `classifier` and type `classifier` to a model id. Its `classify` grant allows
+The organization binds a workflow's named classifier to a model. The `classify` grant allows
 `classifiers.classify`. The optional `read` grant allows model discovery with `get` and `list`. The outside system
 manages creating, updating and removing models, so a connector refuses those.
 
-`classify` takes a model id, JSON state, and named questions. A `yesNo` question returns the probability of yes. A
-`choice` question returns the chosen label, its confidence, and the probability of each label. All questions in one
-call share one request, and its model and token usage are returned with the answers.
+The connector's `classify` function takes a model ID, JSON state, and named questions. A `yesNo` question returns the
+probability of yes. A `choice` question returns the chosen label, its confidence, and the probability of each label.
+One request covers all questions. The reply includes the model and token usage.
 
 ## Workflow steps
 
-Declare the resource in the workflow and list it alongside `Resources` in the step's access. Install
-`@jive-sh/workflow-platform` 1.12.0 or newer. Use the resource name from the workflow declaration and the model id from
-its binding.
+Install `@jive-sh/workflow-platform` `^2.2.0` to use the workflow client.
+
+Declare `skillJudge` in the workflow's `resources` and give the step access to it and the platform's
+`Resources.Resources` service. The organization resolves `skillJudge` to the bound model.
 
 ```ts
+import { Resources } from "@jive-sh/workflow-platform";
 import { classifierClient } from "jive-abstract-resource-provider-classifier/client/index.ts";
 
-const jev = classifierClient({ resource: "skillJudge", model: "jev-latest" });
+const resources = {
+  skillJudge: { provider: "classifier", type: "classifier", permissions: ["classify"] },
+};
+const access = { services: [Resources.Resources], resources: ["skillJudge"] };
+
+// Inside the step's run generator
+const jev = classifierClient({ resource: "skillJudge" });
 const result = yield* jev.ask({
   state: "Use the documented API.",
   questions: {

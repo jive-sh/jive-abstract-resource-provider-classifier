@@ -46,8 +46,8 @@ const Reply = Schema.Union([
   Schema.Struct({ status: Schema.Literals(["refused", "unavailable"]), reason: Schema.String }),
 ]);
 
-/** Bind the workflow's declared resource name and the model id named by its grant. */
-export const classifierClient = ({ resource, model }: { readonly resource: string; readonly model: string }) => ({
+/** The organization resolves the declared resource name to a model. */
+export const classifierClient = ({ resource }: { readonly resource: string }) => ({
   ask: <Q extends Readonly<Record<string, JevQuestion>>>({ state, questions }: { readonly state: unknown; readonly questions: Q }) =>
     Effect.gen(function* () {
       const resources = yield* Resources.Resources;
@@ -56,7 +56,6 @@ export const classifierClient = ({ resource, model }: { readonly resource: strin
         module: "classifiers",
         function: "classify",
         args: {
-          id: model,
           state,
           questions: Object.fromEntries(Object.entries(questions).map(([key, question]) => [
             key, question.type === "noul" ? { ...question, type: "yesNo" } : question,

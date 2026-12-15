@@ -3,7 +3,7 @@ import { Resources } from "@jive-sh/workflow-platform";
 import { Effect } from "effect";
 import { classifierClient } from "../client/index";
 
-const client = classifierClient({ resource: "skillJudge", model: "jev-latest" });
+const client = classifierClient({ resource: "skillJudge" });
 const input = {
   state: { text: "Use the documented API." },
   questions: {
@@ -14,13 +14,13 @@ const input = {
 
 const ask = (call: Resources.IResources["call"]) => client.ask(input).pipe(Effect.provideService(Resources.Resources, { call }));
 
-test("calls the declared resource with a model id and reads the typed answers", async () => {
+test("calls the declared resource without a model id and reads the typed answers", async () => {
   const reply = await Effect.runPromise(ask(function* (request) {
-    expect(request).toEqual({
+    expect(request).toStrictEqual({
       resource: "skillJudge",
       module: "classifiers",
       function: "classify",
-      args: { id: "jev-latest", state: input.state, questions: { ...input.questions, applicable: { ...input.questions.applicable, type: "yesNo" } } },
+      args: { state: input.state, questions: { ...input.questions, applicable: { ...input.questions.applicable, type: "yesNo" } } },
     });
     return {
       status: "classified",
