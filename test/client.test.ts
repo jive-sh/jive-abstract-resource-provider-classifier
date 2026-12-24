@@ -1,5 +1,6 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { Resources } from "@jive-sh/workflow-platform";
+import { Resources as LegacyResources } from "workflow-platform-2";
 import { Effect } from "effect";
 import { classifierClient } from "../client/index";
 
@@ -13,6 +14,24 @@ const input = {
 } as const;
 
 const ask = (call: Resources.IResources["call"]) => client.ask(input).pipe(Effect.provideService(Resources.Resources, { call }));
+
+test("uses the host platform's Resources service once without contacting a provider", async () => {
+  expect(Resources.Resources === LegacyResources.Resources).toBe(Bun.env["PLATFORM_V2"] === "1");
+  const fetch = spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected provider request"));
+  try {
+    const failure = new Resources.ResourceCallFailed({ resource: "skillJudge", call: "classifiers.classify", cause: "offline" });
+    let calls = 0;
+    const reply = await Effect.runPromise(Effect.flip(ask(function* () {
+      calls++;
+      return yield* Effect.fail(failure);
+    })));
+    expect(reply).toBe(failure);
+    expect(calls).toBe(1);
+    expect(fetch).not.toHaveBeenCalled();
+  } finally {
+    fetch.mockRestore();
+  }
+});
 
 test("calls the declared resource without a model id and reads the typed answers", async () => {
   const reply = await Effect.runPromise(ask(function* (request) {

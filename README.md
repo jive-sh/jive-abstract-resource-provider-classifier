@@ -27,7 +27,7 @@ One request covers all questions. The reply includes the model and token usage.
 
 ## Workflow steps
 
-Install `@jive-sh/workflow-platform` `^2.2.0` to use the workflow client.
+Install `@jive-sh/workflow-platform` `^2.2.0` or `^4.0.0` to use the workflow client.
 
 Declare `skillJudge` in the workflow's `resources` and give the step access to it and the platform's
 `Resources.Resources` service. The organization resolves `skillJudge` to the bound model.
