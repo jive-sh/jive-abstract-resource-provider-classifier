@@ -1,32 +1,46 @@
 {
   "$schema": "./package.schema.json",
   "license": "MIT",
-  "name": "jive-abstract-resource-provider-classifier",
+  "name": "jive-resource-provider-classifier",
   "description": "The Jive resource provider for classifiers: models a workflow asks to classify text. It declares each resource type with its validators, permissions and functions, and jive-connector-<system> packages implement it.",
-  "version": "0.2.1",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "jive:cicd:get-config": "jive-library cicd get-config",
-    "jive:cicd:build": "jive-library cicd build",
-    "jive:cicd:audit": "tsc --noEmit -p tsconfig.audit.json && bun test test && bun run test:platform-2",
-    "test:platform-2": "tsc --noEmit -p tsconfig.platform-2.json && PLATFORM_V2=1 bun test --tsconfig-override=tsconfig.platform-2.json test",
-    "jive:cicd:deploy:plan": "jive-library cicd deploy-plan",
-    "jive:cicd:upload-artifacts": "jive-library cicd upload-artifacts",
-    "jive:cicd:deploy": "jive-library cicd deploy",
-    "dev": "jive-library dev"
+    "jive:cicd:get-config": "jive-resource-provider cicd get-config",
+    "jive:cicd:build": "jive-resource-provider cicd build",
+    "jive:cicd:audit": "jive-resource-provider cicd audit",
+    "jive:cicd:deploy:plan": "jive-resource-provider cicd deploy-plan",
+    "jive:cicd:upload-artifacts": "jive-resource-provider cicd upload-artifacts",
+    "jive:cicd:deploy": "jive-resource-provider cicd deploy",
+    "validate": "jive-resource-provider validate",
+    "dev": "jive-resource-provider dev",
+    "test:platform-2": "tsc --noEmit -p tsconfig.platform-2.json && PLATFORM_V2=1 bun test --tsconfig-override=tsconfig.platform-2.json test"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
+  "dependencies": {
+    "jive-abstract-resource-provider": "0.1.0"
+  },
+  "peerDependencies": {
+    "@jive-sh/workflow-platform": "^2.2.0 || ^4.0.0",
+    "convex": "^1.48.0",
+    "effect": "^4.0.0",
+    "typescript": "^5.9.3"
+  },
+  "peerDependenciesMeta": {
+    "@jive-sh/workflow-platform": {
+      "optional": true
+    }
+  },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
-    "jive-abstract-library": "0.17.0",
-    "typescript": "^5.9.3",
     "@jive-sh/workflow-platform": "4.0.0",
-    "workflow-platform-2": "npm:@jive-sh/workflow-platform@2.2.0",
-    "convex": "1.51.0",
-    "effect": "4.1.7"
+    "@types/bun": "^1.4.4",
+    "convex": "1.52.0",
+    "effect": "4.2.2",
+    "typescript": "^5.9.3",
+    "workflow-platform-2": "npm:@jive-sh/workflow-platform@2.2.0"
   },
   "jive": {
     "cicd": {
@@ -53,20 +67,6 @@
         "client"
       ],
       "provisionWithJive": null
-    }
-  },
-  "dependencies": {
-    "jive-abstract-connector": "^0.10.0"
-  },
-  "peerDependencies": {
-    "@jive-sh/workflow-platform": "^2.2.0 || ^4.0.0",
-    "convex": "^1.48.0",
-    "effect": "^4.0.0",
-    "typescript": "^5.9.3"
-  },
-  "peerDependenciesMeta": {
-    "@jive-sh/workflow-platform": {
-      "optional": true
     }
   }
 }

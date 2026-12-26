@@ -1,4 +1,4 @@
-# jive-abstract-resource-provider-classifier
+# jive-resource-provider-classifier
 
 The Jive resource provider for classifiers: models a workflow asks to pick among typed options, such as TypeSafe AI's
 Jev. It defines what every classifier looks like to Jive: its resource type, the permissions a grant can give on it,
@@ -6,10 +6,10 @@ and the `classify` function a connector exposes for it. A connector for a real s
 `jive-connector-typesafe`, implements it, so a workflow step asks every classifier the same way, and the Jive app shows
 the same name for classifiers on every classifier connector's page. It also ships a typed client a workflow step calls.
 
-This package is a library with no sign-in and no CLI. Signing in, the gate that checks every call, and the
-`jive-connector` CLI that builds a connector belong to
-[jive-abstract-connector](https://github.com/jive-sh/jive-abstract-connector), which defines `defineProvider` and
-`defineConnector`.
+This package extends [`jive-abstract-resource-provider`](https://www.npmjs.com/package/jive-abstract-resource-provider),
+which provides `defineResourceProvider`, `defineResourceType`, `segmentedId`, and the `jive-resource-provider` CLI.
+Signing in, the gate that checks every call, and `defineConnector` belong to
+[`jive-abstract-connector`](https://github.com/jive-sh/jive-abstract-connector).
 
 ## Resource types
 
@@ -34,7 +34,7 @@ Declare `skillJudge` in the workflow's `resources` and give the step access to i
 
 ```ts
 import { Resources } from "@jive-sh/workflow-platform";
-import { classifierClient } from "jive-abstract-resource-provider-classifier/client/index.ts";
+import { classifierClient } from "jive-resource-provider-classifier/client/index.ts";
 
 const resources = {
   skillJudge: { provider: "classifier", type: "classifier", permissions: ["classify"] },
@@ -63,10 +63,20 @@ A connector lists this provider with every other provider its account offers, un
 
 ```ts
 import { defineConnector } from "jive-abstract-connector";
-import { classifier } from "jive-abstract-resource-provider-classifier";
+import { classifier } from "jive-resource-provider-classifier";
 
 export const connector = defineConnector({ providers: [classifier], system });
 ```
 
 Its component then exposes `ClassifierComponentApi`, and the connector's build fails when the component's functions
 differ from it.
+
+## Developing
+
+```sh
+bun install
+bun run jive:cicd:get-config
+bun run jive:cicd:build
+bun run jive:cicd:audit
+bun run validate
+```

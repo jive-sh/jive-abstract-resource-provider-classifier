@@ -1,5 +1,5 @@
 import { v, type Infer } from "convex/values";
-import { defineProvider, defineResourceType, segmentedId, type ProviderComponentApi } from "jive-abstract-connector";
+import { defineResourceProvider, defineResourceType, segmentedId, type ProviderComponentApi } from "jive-abstract-resource-provider";
 
 const modelId = segmentedId({
   parts: [{ name: "model", allowed: /^[A-Za-z0-9][A-Za-z0-9._-]*$/ }],
@@ -30,7 +30,7 @@ export type ClassifierQuestion = Infer<typeof question>;
 export type ClassificationResult = Infer<typeof result>;
 
 /** A model instance can be read or asked to classify. The system owns its lifecycle. */
-export const classifier = defineProvider({
+export const classifier = defineResourceProvider({
   kind: "classifier",
   resourceTypes: {
     classifier: defineResourceType({
