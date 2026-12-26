@@ -1,6 +1,13 @@
 import { v, type Infer } from "convex/values";
 import { Option } from "effect";
-import { defineResourceProvider, defineResourceType, OPERATION_DEFAULTS, segmentedId, type ComponentName, type ProviderComponentApi } from "jive-abstract-resource-provider";
+import {
+  defineResourceProvider,
+  defineResourceType,
+  OPERATION_DEFAULTS,
+  segmentedId,
+  type ComponentName,
+  type ProviderComponentApi,
+} from "jive-abstract-resource-provider";
 
 const modelId = segmentedId({
   parts: [{ name: "model", allowed: /^[A-Za-z0-9][A-Za-z0-9._-]*$/ }],
@@ -12,10 +19,7 @@ const question = v.union(
   v.object({ type: v.literal("yesNo"), instructions: v.union(v.string(), v.record(v.string(), v.string())) }),
   v.object({ type: v.literal("choice"), instructions: v.string(), criteria: v.record(v.string(), v.union(v.string(), v.null())) }),
 );
-const answer = v.union(
-  v.number(),
-  v.object({ choice: v.string(), confidence: v.number(), probabilities: v.record(v.string(), v.number()) }),
-);
+const answer = v.union(v.number(), v.object({ choice: v.string(), confidence: v.number(), probabilities: v.record(v.string(), v.number()) }));
 const result = v.union(
   v.object({
     status: v.literal("classified"),

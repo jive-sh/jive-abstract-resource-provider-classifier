@@ -9,12 +9,7 @@ import {
   type OperationDefinition,
 } from "jive-abstract-resource-provider";
 import * as providerModule from "./index";
-import {
-  classifier,
-  type ClassificationResult,
-  type ClassifierComponentApi,
-  type ClassifierQuestion,
-} from "./index";
+import { classifier, type ClassificationResult, type ClassifierComponentApi, type ClassifierQuestion } from "./index";
 
 const { classifier: resourceType } = classifier.resourceTypes;
 const jev = { id: "Jev-v1.2_beta", reach: "jev-v1.2_beta", parts: { model: "Jev-v1.2_beta" } };

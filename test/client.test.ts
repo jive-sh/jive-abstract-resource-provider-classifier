@@ -21,10 +21,14 @@ test("uses the host platform's Resources service once without contacting a provi
   try {
     const failure = new Resources.ResourceCallFailed({ resource: "skillJudge", call: "classifiers.classify", cause: "offline" });
     let calls = 0;
-    const reply = await Effect.runPromise(Effect.flip(ask(function* () {
-      calls++;
-      return yield* Effect.fail(failure);
-    })));
+    const reply = await Effect.runPromise(
+      Effect.flip(
+        ask(function* () {
+          calls++;
+          return yield* Effect.fail(failure);
+        }),
+      ),
+    );
     expect(reply).toBe(failure);
     expect(calls).toBe(1);
     expect(fetch).not.toHaveBeenCalled();
@@ -34,21 +38,23 @@ test("uses the host platform's Resources service once without contacting a provi
 });
 
 test("calls the declared resource without a model id and reads the typed answers", async () => {
-  const reply = await Effect.runPromise(ask(function* (request) {
-    // As JSON, since a connector gets null for a label that needs no explaining.
-    expect(JSON.stringify(request)).toBe(
-      '{"resource":"skillJudge","module":"classifiers","function":"classify","args":{"state":{"text":"Use the documented API."},' +
-        '"questions":{"applicable":{"type":"yesNo","instructions":{"question":"Does this apply?"}},' +
-        '"route":{"type":"choice","instructions":"Which route?","criteria":{"keep":null,"revise":"Needs changes"}}}}}',
-    );
-    return {
-      status: "classified",
-      answers: { applicable: 0.99, route: { choice: "keep", confidence: 0.8, probabilities: { keep: 0.8, revise: 0.2 } } },
-      model: "jev-version",
-      inputTokens: 21,
-      outputTokens: 2,
-    };
-  }));
+  const reply = await Effect.runPromise(
+    ask(function* (request) {
+      // As JSON, since a connector gets null for a label that needs no explaining.
+      expect(JSON.stringify(request)).toBe(
+        '{"resource":"skillJudge","module":"classifiers","function":"classify","args":{"state":{"text":"Use the documented API."},' +
+          '"questions":{"applicable":{"type":"yesNo","instructions":{"question":"Does this apply?"}},' +
+          '"route":{"type":"choice","instructions":"Which route?","criteria":{"keep":null,"revise":"Needs changes"}}}}}',
+      );
+      return {
+        status: "classified",
+        answers: { applicable: 0.99, route: { choice: "keep", confidence: 0.8, probabilities: { keep: 0.8, revise: 0.2 } } },
+        model: "jev-version",
+        inputTokens: 21,
+        outputTokens: 2,
+      };
+    }),
+  );
   const choice: "keep" | "revise" = reply.answers.route.choice;
   expect(choice).toBe("keep");
   expect(reply.answers.applicable).toBe(0.99);
@@ -57,22 +63,35 @@ test("calls the declared resource without a model id and reads the typed answers
 });
 
 test("distinguishes a transient outage from a gate refusal", async () => {
-  for (const [status, tag] of [["unavailable", "ClassifierUnavailable"], ["refused", "ClassificationFailed"]] as const) {
-    const failure = await Effect.runPromise(Effect.flip(ask(function* () { return { status, reason: "blocked" }; })));
+  for (const [status, tag] of [
+    ["unavailable", "ClassifierUnavailable"],
+    ["refused", "ClassificationFailed"],
+  ] as const) {
+    const failure = await Effect.runPromise(
+      Effect.flip(
+        ask(function* () {
+          return { status, reason: "blocked" };
+        }),
+      ),
+    );
     expect(failure).toMatchObject({ _tag: tag, reason: "blocked" });
   }
 });
 
 test("rejects a reply with a choice outside the requested labels", async () => {
-  const failure = await Effect.runPromise(Effect.flip(ask(function* () {
-    return {
-      status: "classified",
-      answers: { applicable: 0.99, route: { choice: "other", confidence: 0.8, probabilities: { keep: 0.8, revise: 0.2 } } },
-      model: "jev-version",
-      inputTokens: 21,
-      outputTokens: 2,
-    };
-  })));
+  const failure = await Effect.runPromise(
+    Effect.flip(
+      ask(function* () {
+        return {
+          status: "classified",
+          answers: { applicable: 0.99, route: { choice: "other", confidence: 0.8, probabilities: { keep: 0.8, revise: 0.2 } } },
+          model: "jev-version",
+          inputTokens: 21,
+          outputTokens: 2,
+        };
+      }),
+    ),
+  );
   expect(failure).toMatchObject({ _tag: "ClassificationFailed", reason: expect.stringContaining("route") });
 });
 
