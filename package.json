@@ -3,12 +3,12 @@
   "license": "MIT",
   "name": "jive-resource-provider-classifier",
   "description": "The Jive resource provider for classifiers: models a workflow asks to classify text. It declares each resource type with its validators, permissions and functions, and jive-connector-<system> packages implement it.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "jive:cicd:get-config": "jive-resource-provider cicd get-config",
     "jive:cicd:build": "jive-resource-provider cicd build",
-    "jive:cicd:audit": "jive-resource-provider cicd audit",
+    "jive:cicd:audit": "jive-resource-provider cicd audit && bun run test:platform-2",
     "jive:cicd:deploy:plan": "jive-resource-provider cicd deploy-plan",
     "jive:cicd:upload-artifacts": "jive-resource-provider cicd upload-artifacts",
     "jive:cicd:deploy": "jive-resource-provider cicd deploy",
@@ -21,7 +21,7 @@
     "provenance": true
   },
   "dependencies": {
-    "jive-abstract-resource-provider": "0.1.0"
+    "jive-abstract-resource-provider": "0.3.1"
   },
   "peerDependencies": {
     "@jive-sh/workflow-platform": "^2.2.0 || ^4.0.0",

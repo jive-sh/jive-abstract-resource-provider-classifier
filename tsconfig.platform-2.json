@@ -1,5 +1,5 @@
 {
-  "extends": "./tsconfig.audit.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
     "paths": { "@jive-sh/workflow-platform": ["./test/platform-2.ts"] }
   }

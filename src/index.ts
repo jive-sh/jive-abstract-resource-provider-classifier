@@ -1,5 +1,6 @@
 import { v, type Infer } from "convex/values";
-import { defineResourceProvider, defineResourceType, segmentedId, type ProviderComponentApi } from "jive-abstract-resource-provider";
+import { Option } from "effect";
+import { defineResourceProvider, defineResourceType, OPERATION_DEFAULTS, segmentedId, type ComponentName, type ProviderComponentApi } from "jive-abstract-resource-provider";
 
 const modelId = segmentedId({
   parts: [{ name: "model", allowed: /^[A-Za-z0-9][A-Za-z0-9._-]*$/ }],
@@ -42,16 +43,16 @@ export const classifier = defineResourceProvider({
       changes: v.object({}),
       parent: v.object({}),
       id: modelId,
-      createdIn: { id: modelId, read: () => null, write: (spec) => spec },
-      listedIn: { id: null, read: () => "everything", write: (parent) => parent },
-      idAfter: () => "unchanged",
+      createdIn: { id: modelId, readId: () => Option.none(), write: (spec) => spec },
+      listedIn: "everything",
+      idAfterChanges: () => "unchanged",
       permissions: ["read", "classify"],
       requires: { get: "read", list: "read", create: "read", update: "read", remove: "read" },
       operations: {
-        classify: { args: { state: v.any(), questions: v.record(v.string(), question) }, returns: result, requires: "classify" },
+        classify: { ...OPERATION_DEFAULTS, args: { state: v.any(), questions: v.record(v.string(), question) }, returns: result, requires: "classify" },
       },
     }),
   },
 });
 
-export type ClassifierComponentApi<Name extends string | undefined = string | undefined> = ProviderComponentApi<typeof classifier, Name>;
+export type ClassifierComponentApi<Name extends ComponentName = ComponentName> = ProviderComponentApi<typeof classifier, Name>;

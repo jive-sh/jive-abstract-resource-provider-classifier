@@ -34,6 +34,7 @@ Declare `skillJudge` in the workflow's `resources` and give the step access to i
 
 ```ts
 import { Resources } from "@jive-sh/workflow-platform";
+import { Option } from "effect";
 import { classifierClient } from "jive-resource-provider-classifier/client/index.ts";
 
 const resources = {
@@ -46,13 +47,14 @@ const jev = classifierClient({ resource: "skillJudge" });
 const result = yield* jev.ask({
   state: "Use the documented API.",
   questions: {
-    route: { type: "choice", instructions: "Where should this go?", criteria: { keep: null, revise: "Needs changes" } },
+    route: { type: "choice", instructions: "Where should this go?", criteria: { keep: Option.none(), revise: Option.some("Needs changes") } },
     relevant: { type: "noul", instructions: "Does this apply?" },
   },
 });
 ```
 
-The client keeps the Jev `ask` input and result shape skill refinement uses, including its `noul` spelling. It reports
+The client keeps the Jev `ask` input and result shape skill refinement uses, including its `noul` spelling. A label that
+needs no explaining has `Option.none()` for its criterion, which the connector gets as null. The client reports
 an outage of the outside system as `ClassifierUnavailable`, so the workflow can map it to its policy for outside
 services. A refusal or an invalid reply fails with `ClassificationFailed`, and the platform's transport errors
 propagate as `ResourceCallFailed`.

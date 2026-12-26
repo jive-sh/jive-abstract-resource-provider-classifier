@@ -1,11 +1,12 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, expectTypeOf, test } from "bun:test";
 import type { FunctionArgs, FunctionReturnType } from "convex/server";
-import { Result, Schema } from "effect";
+import { Option, Result, Schema } from "effect";
 import {
   extractResourceProviderManifest,
   isSafeId,
   ResourceProviderManifestSchema,
   validateResourceProvider,
+  type OperationDefinition,
 } from "jive-abstract-resource-provider";
 import * as providerModule from "./index";
 import {
@@ -15,83 +16,70 @@ import {
   type ClassifierQuestion,
 } from "./index";
 
-type AssertEqual<Actual, Expected> =
-  (<T>() => T extends Actual ? 1 : 2) extends (<T>() => T extends Expected ? 1 : 2) ? true : false;
-
-const assertType = <Check extends true>(_proof?: Check): void => {};
+const { classifier: resourceType } = classifier.resourceTypes;
+const jev = { id: "Jev-v1.2_beta", reach: "jev-v1.2_beta", parts: { model: "Jev-v1.2_beta" } };
 
 describe("classifier resource type and model id", () => {
   test("parses case-sensitive model ids and rejects unsafe input", () => {
-    const { classifier: resourceType } = classifier.resourceTypes;
-    const parsed = resourceType.id.parse("Jev-v1.2_beta");
-    expect(parsed).not.toBeNull();
-    expect(parsed!.id).toBe("Jev-v1.2_beta");
-    expect(parsed!.reach).toBe("jev-v1.2_beta");
-    expect(parsed!.parts).toEqual({ model: "Jev-v1.2_beta" });
-    expect(isSafeId(parsed!)).toBe(true);
+    expect(resourceType.id.parseId("Jev-v1.2_beta")).toEqual(Option.some(jev));
+    expect(isSafeId(jev)).toBe(true);
+    for (const text of [".hidden", "-leading", "a/b", "*"]) expect(resourceType.id.parseId(text)).toEqual(Option.none());
 
-    expect(resourceType.id.parse(".hidden")).toBeNull();
-    expect(resourceType.id.parse("-leading")).toBeNull();
-    expect(resourceType.id.parse("a/b")).toBeNull();
-    expect(resourceType.id.parse("*")).toBeNull();
-
-    expect(resourceType.createdIn.read({})).toBeNull();
-    expect(resourceType.createdIn.write({}, parsed!)).toEqual({});
-    expect(resourceType.listedIn.read({})).toBe("everything");
-    expect(resourceType.idAfter(parsed!, {})).toBe("unchanged");
+    expect(resourceType.createdIn.readId({})).toEqual(Option.none());
+    expect(resourceType.createdIn.write({}, jev)).toEqual({});
+    expect(resourceType.listedIn).toBe("everything");
+    expect(resourceType.idAfterChanges(jev, {})).toBe("unchanged");
   });
 });
 
 describe("jive-abstract-resource-provider contract validation", () => {
-  test("extractResourceProviderManifest discovers classifier as the single provider export", () => {
-    const extracted = extractResourceProviderManifest({
-      packageName: "jive-resource-provider-classifier",
-      entry: providerModule,
-    });
-    expect(Result.isSuccess(extracted)).toBe(true);
-    if (Result.isFailure(extracted)) return;
+  const source = { packageName: "jive-resource-provider-classifier", maybeConfiguredKind: Option.none() };
 
-    const manifest = extracted.success;
+  test("extractResourceProviderManifest discovers classifier as the single provider export", () => {
+    const manifest = Result.getOrThrow(extractResourceProviderManifest({ ...source, entry: providerModule }));
     expect(manifest.kind).toBe("classifier");
     expect(manifest.exportName).toBe("classifier");
-    expect(manifest.resourceTypes.map((rt) => rt.name)).toEqual(["classifier"]);
-    expect(manifest.resourceTypes.map((rt) => rt.module)).toEqual(["classifiers"]);
-    expect(manifest.resourceTypes[0]!.permissions).toEqual(["read", "classify"]);
-    expect(manifest.resourceTypes[0]!.idParts).toEqual(["model"]);
-    expect(manifest.resourceTypes[0]!.operations.map((op) => ({ name: op.name, requires: op.requires }))).toEqual([
-      { name: "classify", requires: "classify" },
+    expect(manifest.resourceTypes.map(({ name, module, idParts }) => ({ name, module, idParts }))).toEqual([
+      { name: "classifier", module: "classifiers", idParts: Option.some(["model"]) },
     ]);
 
-    expect(() =>
-      Schema.decodeUnknownSync(ResourceProviderManifestSchema, { onExcessProperty: "error" })(manifest),
-    ).not.toThrow();
+    const published = Schema.encodeSync(ResourceProviderManifestSchema)(manifest);
+    expect(Schema.decodeUnknownSync(ResourceProviderManifestSchema, { onExcessProperty: "error" })(published)).toEqual(manifest);
   });
 
   test("validateResourceProvider succeeds directly on classifier", () => {
-    const validated = validateResourceProvider({
-      provider: classifier,
-      exportName: "classifier",
-      packageName: "jive-resource-provider-classifier",
-    });
+    const validated = validateResourceProvider({ ...source, provider: classifier, exportName: "classifier" });
     expect(Result.isSuccess(validated)).toBe(true);
   });
 });
 
 describe("ClassifierComponentApi and exported types", () => {
   test("type-checks component modules, classify operation, and exported types", () => {
-    type Api = ClassifierComponentApi;
-    assertType<AssertEqual<keyof Api, "connection" | "classifiers">>();
-    assertType<
-      AssertEqual<keyof Api["classifiers"], "create" | "get" | "list" | "update" | "remove" | "classify">
-    >();
-    assertType<
-      AssertEqual<FunctionArgs<Api["classifiers"]["classify"]>["questions"], Record<string, ClassifierQuestion>>
-    >();
-    assertType<
-      AssertEqual<
-        FunctionReturnType<Api["classifiers"]["classify"]>,
-        ClassificationResult | { status: "refused"; reason: string }
-      >
-    >();
+    type Classifiers = ClassifierComponentApi["classifiers"];
+    expectTypeOf<keyof ClassifierComponentApi>().toEqualTypeOf<"connection" | "classifiers">();
+    expectTypeOf<keyof Classifiers>().toEqualTypeOf<"create" | "get" | "list" | "update" | "remove" | "classify">();
+    expectTypeOf<FunctionArgs<Classifiers["classify"]>["questions"]>().toEqualTypeOf<Record<string, ClassifierQuestion>>();
+    expectTypeOf<FunctionReturnType<Classifiers["classify"]>>().toEqualTypeOf<ClassificationResult | { status: "refused"; reason: string }>();
+  });
+});
+
+describe("what a grant on a classifier is checked against", () => {
+  test("a model is read back into the same id", () => {
+    expect(resourceType.id.fromParts(jev.parts)).toEqual(Option.some(jev));
+  });
+
+  test.each(["", "*", "..", ".jev", "-jev", "_jev", "jev/1", "jev 1", "jev?1", "jev%31"])("%p names no model", (text) => {
+    expect(resourceType.id.parseId(text)).toEqual(Option.none());
+    expect(resourceType.id.fromParts({ model: text })).toEqual(Option.none());
+  });
+
+  test("asking a model needs classify, which reads none", () => {
+    expect(resourceType.createdIn.id).toBe(resourceType.id);
+    expect(resourceType.permissions).toEqual(["read", "classify"]);
+    expect(resourceType.requires).toEqual({ create: "read", get: "read", list: "read", update: "read", remove: "read" });
+    const definitions: Readonly<Record<string, OperationDefinition>> = resourceType.operations;
+    expect(Object.entries(definitions).map(([name, { requires, authorizeOn, idArguments }]) => ({ name, requires, authorizeOn, idArguments }))).toEqual([
+      { name: "classify", requires: "classify", authorizeOn: "resource", idArguments: [] },
+    ]);
   });
 });
